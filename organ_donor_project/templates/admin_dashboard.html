@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+      body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background-color: #f9f9f9;
+          margin: 20px;
+          padding: 0;
+      }
+
+      h2 {
+          text-align: center;
+          color: #333;
+          margin-bottom: 10px;
+      }
+
+      table {
+          width: 90%;
+          margin: 20px auto;
+          border-collapse: collapse;
+          background-color: #fff;
+          box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+      }
+
+      th, td {
+          border: 1px solid #ddd;
+          padding: 12px 15px;
+          text-align: center;
+      }
+
+      th {
+          background-color: #007BFF;
+          color: white;
+      }
+
+      tr:nth-child(even) {
+          background-color: #f2f2f2;
+      }
+
+      tr:hover {
+          background-color: #e0e0e0;
+      }
+
+      a {
+          text-decoration: none;
+          color: #007BFF;
+          font-weight: bold;
+      }
+
+      a:hover {
+          color: #0056b3;
+      }
+
+      /* Hiding the Prediction column */
+      th:nth-child(5), td:nth-child(5) {
+          display: none;
+      }
+  </style>
+</head>
+<body>
+    <h2>Donor Requests</h2>
+    <h2>All Recipient Requests</h2>
+    <div style="text-align: right; margin: 20px;">
+      <a href="{{ url_for('admin_logout') }}" style="color: white; background-color: red; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Logout</a>
+    </div>
+
+<table border="1">
+  <tr>
+    <th>Request ID</th>
+    <th>Recipient Email</th>
+    <th>Organ</th>
+    <th>City</th>
+    <th style="display: none;">Prediction</th> <!-- Hiding column header -->
+    <th>Donor Name</th>
+    <th>Hospital</th>
+    <th>Donor Contact</th>
+    <th>Donor Email</th>
+    <th>Send Details</th>
+  </tr>
+  {% for req in requests %}
+  <tr>
+    <td>{{ req.Request_ID }}</td>
+    <td>{{ req.Recipient_Email }}</td>
+    <td>{{ req.Organ_Needed }}</td>
+    <td>{{ req.City }}</td>
+    <td style="display: none;">{{ req.Prediction_Level }}</td> <!-- Hiding column value -->
+    <td>{{ req.Name }}</td>
+    <td>{{ req.Hospital }}</td>
+    <td>{{ req.Contact }}</td>
+    <td>{{ req.Donor_Email }}</td>
+    <td>
+      {% if (req.Recipient_Email, req.Donor_ID) in sent_info %}
+        <span style="color: green;">Sent</span>
+      {% else %}
+        <a href="{{ url_for('send_donor_info', recipient_email=req.Recipient_Email, donor_id=req.Donor_ID) }}">Send Info</a>
+      {% endif %}
+    </td>
+    
+  </tr>
+  {% endfor %}
+</table>
+
+</body>
+</html>

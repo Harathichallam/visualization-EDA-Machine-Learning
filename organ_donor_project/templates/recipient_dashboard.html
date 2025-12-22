@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipient Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f6f6f6;
+            padding: 20px;
+        }
+        h2, h3, h4 {
+            color: #333;
+        }
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="submit"] {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background: #45a049;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .message {
+            font-style: italic;
+            color: #666;
+        }
+        /* General style for the alert box */
+.alert {
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 5px;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: bold;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+/* Success message */
+.alert .success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+/* Error message */
+.alert .error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Warning message */
+.alert .warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+/* Info message */
+.alert .info {
+    background-color: #cce5ff;
+    color: #004085;
+    border: 1px solid #b8daff;
+}
+
+/* Optional: Add a close button for the alert */
+.alert .close-btn {
+    margin-left: 15px;
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: inherit;
+    cursor: pointer;
+}
+
+.alert .close-btn:hover {
+    color: #000;
+}
+
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="alert">
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+<!-- Back Button with Positioning -->
+<a href="{{ url_for('recipient_login') }}" class="back-btn back-btn-position">Back to Login</a>
+
+    <h2>Welcome, {{ recipient_username }}</h2>
+    <p>Email: {{ recipient_email }}</p>
+
+    <h3>Search for a Matching Organ Donor</h3>
+    <form method="post" action="{{ url_for('recipient_dashboard') }}">
+        <label for="organ">Organ Needed:</label>
+        <input type="text" id="organ" name="organ" required>
+
+        <label for="city">City:</label>
+        <input type="text" id="city" name="city" required>
+
+        <label for="blood_group">Blood Group:</label>
+        <input type="text" id="blood_group" name="blood_group" required>
+
+        <input type="submit" value="Search">
+    </form>
+
+    {% if donors %}
+        <h4>Matching Donors Found:</h4>
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Organ</th>
+                <th>Hospital</th> <!-- New column for Hospital -->
+                <th>Action</th>
+            </tr>
+            {% for donor in donors %}
+            <tr>
+                <td>{{ donor.Name }}</td>
+                <td>{{ donor.Blood_Group }}</td>
+                <td>{{ donor.City }}</td>
+                <td>{{ donor.Organ }}</td>
+                <td>{{ donor.Hospital }}</td> <!-- Display Hospital -->
+                <td>
+                    <form method="post" action="{{ url_for('prediction_logic') }}">
+                        <input type="hidden" name="donor_id" value="{{ donor.ID }}">
+                        <input type="hidden" name="donor_email" value="{{ donor.Email }}">
+                        <input type="submit" value="Proceed to Prediction">
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p class="message">No matching donors found. Please try again with different details.</p>
+    {% endif %}
+    
+
+
+</body>
+</html>
