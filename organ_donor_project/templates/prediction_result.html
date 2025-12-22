@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction Result</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f9f9f9;
+            padding: 30px;
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 60%;
+            margin: auto;
+        }
+        h2 {
+            color: #4CAF50;
+        }
+        p, label {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .status {
+            font-weight: bold;
+            color: {{ 'green' if prediction == 'High' else 'red' }}; 
+        }
+        .match-status {
+            font-weight: bold;
+            color: #673ab7;
+            font-size: 20px;
+        }
+        .back-button, button {
+            margin-top: 20px;
+            display: inline-block;
+            padding: 10px 15px;
+            background: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        .back-button:hover, button:hover {
+            background: #0b7dda;
+        }
+        form {
+            margin-top: 30px;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        hr {
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Prediction Result</h2>
+        <p><span class="highlight">Donor ID:</span> {{ donor['id'] }}</p>
+
+        <p><span class="highlight">Donor Name:</span> {{ donor['name'] }}</p>
+        <p><span class="highlight">Organ:</span> {{ donor['organ'] }}</p>
+        <p><span class="highlight">Blood Group:</span> {{ donor['blood_group'] }}</p>
+        <p><span class="highlight">City:</span> {{ donor['city'] }}</p>
+        <p><span class="highlight">Hospital:</span> {{ donor['hospital'] }}</p>
+        <p><span class="highlight">Prediction:</span> <span class="status">{{ prediction }}</span></p>
+
+        <hr>
+
+        <h2>Recipient Matching Form</h2>
+        <form method="POST" action="{{ url_for('prediction_logic') }}">
+            <label>HLA Type:</label>
+            <input type="text" name="hla_type" required>
+
+            <label>State:</label>
+            <input type="text" name="state" required>
+
+            <label>Urgency Level:</label>
+            <select name="urgency" required>
+                <option value="">-- Select Urgency --</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+
+            <label>Gender:</label>
+            <select name="gender" required>
+                <option value="">-- Select Gender --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+
+            <label>Location:</label>
+            <input type="text" name="location" required>
+
+            <label>Organ Required:</label>
+            <input type="text" name="organ" required>
+
+            <label>Blood Group:</label>
+            <input type="text" name="blood_group" required>
+
+            <input type="hidden" name="donor_email" value="{{ donor['email'] }}">
+
+            <button type="submit">Predict Match</button>
+        </form>
+
+        {% if match_level %}
+    <hr>
+    <p class="match-status">Match Prediction: {{ match_level }}</p>
+
+    {% if show_contact %}
+        <p><span class="highlight">Consent:</span> No</p>
+        <button onclick="window.location.href='{{ url_for('contact_admin') }}'">Contact Admin</button>
+    {% else %}
+        <p><span class="highlight">Consent:</span> Yes</p>
+        <button onclick="window.location.href='{{ url_for('contact_admin') }}?donor_id={{ donor['id'] }}&recipient_email={{ recipient_email }}&organ={{ donor['organ'] }}&city={{ donor['city'] }}&prediction={{ prediction }}'">
+            Contact Admin
+        </button>
+        
+    {% endif %}
+{% endif %}
+
+
+        <a href="{{ url_for('recipient_dashboard') }}" class="back-button">⬅ Back to Dashboard</a>
+    </div>
+</body>
+</html>

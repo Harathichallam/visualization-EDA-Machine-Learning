@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nearby Donors</title>
+</head>
+<body>
+    <h2>Top Nearby Donors</h2>
+
+    {% if message %}
+        <p>{{ message }}</p>
+    {% else %}
+        <table border="1">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Distance (km)</th>
+                <th>Map</th>
+                <th>Consent</th>
+                <th>Action</th>
+            </tr>
+            {% for donor in donors %}
+            <tr>
+                <td>{{ donor.name }}</td>
+                <td>{{ donor.email }}</td>
+                <td>{{ donor.phone }}</td>
+                <td>{{ donor.address }}</td>
+                <td>{{ donor.distance_km }}</td>
+                <td><a href="{{ donor.maps_link }}" target="_blank">View Map</a></td>
+                <td>{{ donor.consent }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('prediction_logic') }}">
+                        <input type="hidden" name="donor_email" value="{{ donor.Email }}">
+                        <button type="submit">More</button>
+                    </form>
+                    
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+</body>
+</html>

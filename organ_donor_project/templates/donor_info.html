@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Donor Information</title>
+</head>
+<body>
+
+    <h2>Donor Details</h2>
+    <table>
+        <tr>
+            <th>Name:</th>
+            <td>{{ donor.Name }}</td>
+        </tr>
+        <tr>
+            <th>Email:</th>
+            <td>{{ donor.Email }}</td>
+        </tr>
+        <tr>
+            <th>Phone:</th>
+            <td>{{ donor.Phone }}</td>
+        </tr>
+        <tr>
+            <th>Organ:</th>
+            <td>{{ donor.Organ_Type }}</td>
+        </tr>
+        <tr>
+            <th>Blood Group:</th>
+            <td>{{ donor.Blood_Group }}</td>
+        </tr>
+        <tr>
+            <th>City:</th>
+            <td>{{ donor.City }}</td>
+        </tr>
+        <tr>
+            <th>Consent:</th>
+            <td>
+                {% if donor.Consent %}
+                    <span style="color: green;">Yes</span>
+                {% else %}
+                    <span style="color: red;">No</span>
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <a href="{{ url_for('recipient_dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>
